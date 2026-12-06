@@ -2,7 +2,7 @@
     const header = document.querySelector(".site-header");
     const spotlight = document.querySelector(".cursor-spotlight");
     const motionWindow = document.querySelector(".motion-window");
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedMotion = false;
     const hasDesktopPointer =
         window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches ||
         window.innerWidth > 980;

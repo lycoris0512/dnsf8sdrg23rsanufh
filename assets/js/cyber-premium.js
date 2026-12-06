@@ -4,7 +4,7 @@
 
     if (!body || !body.classList.contains("home-page")) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = false;
     const hasFinePointer =
         window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches ||
         window.innerWidth > 980;

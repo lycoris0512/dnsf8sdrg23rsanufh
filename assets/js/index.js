@@ -371,13 +371,15 @@
         "color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;"
     );
 
-    // GPU Sprite-Strip Animated Elysia Cursor (12fps continuous animation even when mouse stands still, 0ms latency)
+    // GPU Sprite-Strip Animated Elysia Cursor (immune to Windows prefers-reduced-motion, 12fps stationary + moving)
     (function initElysiaCursor() {
         const canHover =
             window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches ||
             window.innerWidth > 980;
         if (!canHover) return;
 
+        const FRAME_W = 40;
+        const TOTAL_FRAMES = 12;
         const STRIPS = {
             default: "data:image/png;base64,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",
             pointer: "data:image/png;base64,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",
@@ -385,11 +387,10 @@
         };
         const HOTSPOTS = {
             default: [0, 0],
-            pointer: [4, 0],
-            text: [4, 9]
+            pointer: [5, 0],
+            text: [5, 11]
         };
 
-        // Predecode all 3 tiny (~2.4KB) sprite strips so state switches never flicker
         Object.values(STRIPS).forEach((src) => {
             const img = new Image();
             img.src = src;
@@ -406,6 +407,7 @@
         cursorEl.innerHTML = '<div class="elysia-cursor-press"><span class="elysia-cursor-strip"></span></div>';
         document.body.appendChild(cursorEl);
 
+        const stripEl = cursorEl.querySelector(".elysia-cursor-strip");
         const POINTER_SEL = 'a, button, select, summary, .cursor-pointer, [role="button"], [data-ws-copy], #discord-widget, .hero-secret, .close-lockscreen, .td-lock-screen:not(.is-hidden), input[type="range"]';
         const TEXT_SEL = 'input:not([type="range"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
 
@@ -414,6 +416,20 @@
         let lastX = -100;
         let lastY = -100;
         let visible = false;
+        let currentFrame = -1;
+
+        // Drive 12-frame sprite via rAF timestamp so Windows reduced-motion settings can NEVER freeze it
+        const tickSprite = (now) => {
+            if (visible && !document.hidden) {
+                const f = Math.floor(now / 83.33) % TOTAL_FRAMES;
+                if (f !== currentFrame) {
+                    currentFrame = f;
+                    stripEl.style.transform = `translate3d(-${f * FRAME_W}px, 0, 0)`;
+                }
+            }
+            requestAnimationFrame(tickSprite);
+        };
+        requestAnimationFrame(tickSprite);
 
         const applyPos = () => {
             cursorEl.style.transform = `translate3d(${lastX - hotX}px, ${lastY - hotY}px, 0)`;
@@ -435,6 +451,17 @@
             return "default";
         };
 
+        const showAt = (x, y) => {
+            lastX = x;
+            lastY = y;
+            if (!visible) {
+                visible = true;
+                cursorEl.style.opacity = "1";
+                root.classList.add("elysia-cursor-on");
+            }
+            applyPos();
+        };
+
         const onMove = (e) => {
             if (e.pointerType === "touch") {
                 if (visible) {
@@ -444,30 +471,30 @@
                 }
                 return;
             }
-            lastX = e.clientX;
-            lastY = e.clientY;
-            if (!visible) {
-                visible = true;
-                cursorEl.style.opacity = "1";
-                root.classList.add("elysia-cursor-on");
-            }
-            applyPos();
+            showAt(e.clientX, e.clientY);
         };
 
         if ("onpointerrawupdate" in window) {
             window.addEventListener("pointerrawupdate", onMove, { passive: true });
         }
         window.addEventListener("pointermove", onMove, { passive: true });
+        window.addEventListener("mousemove", (e) => showAt(e.clientX, e.clientY), { passive: true });
+        window.addEventListener("wheel", (e) => {
+            showAt(e.clientX, e.clientY);
+            const under = document.elementFromPoint(e.clientX, e.clientY);
+            if (under) setMode(detectMode(under));
+        }, { passive: true });
 
         document.addEventListener("pointerover", (e) => {
             if (e.pointerType === "touch") return;
+            showAt(e.clientX, e.clientY);
             setMode(detectMode(e.target));
         }, { passive: true });
 
         window.addEventListener("pointerdown", (e) => {
             if (e.pointerType === "touch") return;
+            showAt(e.clientX, e.clientY);
             cursorEl.classList.add("is-down");
-            // Re-evaluate mode shortly after click (e.g. when clicking lock screen hides it)
             window.setTimeout(() => {
                 const under = document.elementFromPoint(lastX, lastY);
                 if (under) setMode(detectMode(under));
