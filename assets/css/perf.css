@@ -14,35 +14,84 @@
     --perf-glass-strong: rgba(9, 15, 40, 0.9);
 }
 
-/* ---------- 1. Background, Elysia Cursor & Ambient Layers ---------- */
+/* ---------- 1. Background, Elysia Animated Sprite Cursor & Ambient Layers ---------- */
 @media (any-hover: hover) {
-    html,
-    body {
+    html:not(.elysia-cursor-on),
+    html:not(.elysia-cursor-on) body {
         cursor: url("./cursor/default.cur?v=2"), default;
     }
 
-    a,
-    a *,
-    button,
-    button *,
-    select,
-    summary,
-    .cursor-pointer,
-    [role="button"],
-    [data-ws-copy],
-    #discord-widget,
-    #discord-widget *,
-    .hero-secret,
-    .close-lockscreen,
-    .td-lock-screen,
-    input[type="range"] {
+    html:not(.elysia-cursor-on) :is(a, a *, button, button *, select, summary, .cursor-pointer, [role="button"], [data-ws-copy], #discord-widget, #discord-widget *, .hero-secret, .close-lockscreen, .td-lock-screen, input[type="range"]) {
         cursor: url("./cursor/link.cur?v=2"), pointer !important;
     }
 
-    input:not([type="range"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
-    textarea,
-    [contenteditable="true"] {
+    html:not(.elysia-cursor-on) :is(input:not([type="range"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]) {
         cursor: url("./cursor/Text-Select.cur?v=2"), text !important;
+    }
+}
+
+html.elysia-cursor-on,
+html.elysia-cursor-on *,
+html.elysia-cursor-on *::before,
+html.elysia-cursor-on *::after {
+    cursor: none !important;
+}
+
+.elysia-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    pointer-events: none !important;
+    user-select: none;
+    z-index: 2147483647;
+    opacity: 0;
+    transform: translate3d(-100px, -100px, 0);
+    will-change: transform;
+}
+
+.elysia-cursor-press {
+    width: 32px;
+    height: 32px;
+    overflow: hidden;
+    transform-origin: 4px 4px;
+    transition: transform 90ms ease-out;
+}
+
+.elysia-cursor.is-down .elysia-cursor-press {
+    transform: scale(0.9);
+}
+
+.elysia-cursor-strip {
+    display: block;
+    width: 384px;
+    height: 32px;
+    background-image: var(--elysia-strip-default);
+    background-repeat: no-repeat;
+    background-size: 384px 32px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    animation: elysiaSprite12 1s steps(12, end) infinite;
+    will-change: transform;
+}
+
+.elysia-cursor[data-mode="pointer"] .elysia-cursor-strip {
+    background-image: var(--elysia-strip-pointer);
+}
+
+.elysia-cursor[data-mode="text"] .elysia-cursor-strip {
+    background-image: var(--elysia-strip-text);
+}
+
+@keyframes elysiaSprite12 {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-384px, 0, 0); }
+}
+
+@media (any-hover: none) and (pointer: coarse) {
+    .elysia-cursor {
+        display: none !important;
     }
 }
 
