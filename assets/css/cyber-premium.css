@@ -681,29 +681,4 @@ body.home-page::after {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-    }
-
-    .ambient-grid .cyber-spark {
-        display: none;
-    }
-
-    .marquee-inner {
-        animation-duration: var(--marquee-duration, 42s) !important;
-        animation-iteration-count: infinite !important;
-    }
-
-    .content-panel::after,
-    .skill-block::after,
-    .project-card::after,
-    .pay-card::after,
-    .contact-card::after {
-        display: none;
-    }
-}
+/* Keep animations active even when Windows OS "Animation effects" is turned off for gaming */

@@ -41,8 +41,8 @@ html.elysia-cursor-on *::after {
     position: fixed;
     left: 0;
     top: 0;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     pointer-events: none !important;
     user-select: none;
     z-index: 2147483647;
@@ -52,10 +52,10 @@ html.elysia-cursor-on *::after {
 }
 
 .elysia-cursor-press {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     overflow: hidden;
-    transform-origin: 4px 4px;
+    transform-origin: 5px 5px;
     transition: transform 90ms ease-out;
 }
 
@@ -65,14 +65,13 @@ html.elysia-cursor-on *::after {
 
 .elysia-cursor-strip {
     display: block;
-    width: 384px;
-    height: 32px;
+    width: 480px;
+    height: 40px;
     background-image: var(--elysia-strip-default);
     background-repeat: no-repeat;
-    background-size: 384px 32px;
+    background-size: 480px 40px;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    animation: elysiaSprite12 1s steps(12, end) infinite;
     will-change: transform;
 }
 
@@ -82,11 +81,6 @@ html.elysia-cursor-on *::after {
 
 .elysia-cursor[data-mode="text"] .elysia-cursor-strip {
     background-image: var(--elysia-strip-text);
-}
-
-@keyframes elysiaSprite12 {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-384px, 0, 0); }
 }
 
 @media (any-hover: none) and (pointer: coarse) {
@@ -112,7 +106,7 @@ body.home-page::before {
         linear-gradient(0deg, rgba(157, 108, 255, 0.058) 1px, transparent 1px);
     background-size: 64px 64px;
     opacity: 0.92;
-    animation: perfGridDrift 22s linear infinite;
+    animation: perfGridDrift 22s linear infinite !important;
     will-change: transform;
     pointer-events: none;
 }
@@ -195,6 +189,7 @@ body.home-page::after {
 
 /* Cursor spotlight: pre-composited radial-gradient moved by transform (0 paint) */
 .cursor-spotlight {
+    display: block !important;
     left: 0 !important;
     top: 0 !important;
     width: 460px !important;
