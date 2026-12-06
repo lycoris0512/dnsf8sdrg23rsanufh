@@ -449,6 +449,14 @@ body.home-page::after {
     transition: opacity 320ms ease, visibility 0s linear 320ms;
 }
 
+body:not(.loading) .pace,
+.pace.pace-inactive {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 250ms ease, visibility 0s linear 250ms;
+}
+
 /* ---------- 8. Discord Widget, Avatar Decoration & Badge Tray ---------- */
 #discord-widget {
     cursor: pointer;
