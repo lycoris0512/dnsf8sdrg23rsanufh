@@ -14,7 +14,38 @@
     --perf-glass-strong: rgba(9, 15, 40, 0.9);
 }
 
-/* ---------- 1. Background & Ambient Layers (PC + Mobile) ---------- */
+/* ---------- 1. Background, Elysia Cursor & Ambient Layers ---------- */
+@media (any-hover: hover) {
+    html,
+    body {
+        cursor: url("./cursor/default.cur?v=2"), default;
+    }
+
+    a,
+    a *,
+    button,
+    button *,
+    select,
+    summary,
+    .cursor-pointer,
+    [role="button"],
+    [data-ws-copy],
+    #discord-widget,
+    #discord-widget *,
+    .hero-secret,
+    .close-lockscreen,
+    .td-lock-screen,
+    input[type="range"] {
+        cursor: url("./cursor/link.cur?v=2"), pointer !important;
+    }
+
+    input:not([type="range"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    [contenteditable="true"] {
+        cursor: url("./cursor/Text-Select.cur?v=2"), text !important;
+    }
+}
+
 body.home-page {
     background:
         linear-gradient(120deg, rgba(34, 247, 255, 0.14), transparent 30%),
