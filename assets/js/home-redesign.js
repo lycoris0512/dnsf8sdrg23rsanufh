@@ -1,15 +1,19 @@
 (() => {
     const header = document.querySelector(".site-header");
     const spotlight = document.querySelector(".cursor-spotlight");
+    const motionWindow = document.querySelector(".motion-window");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const hasDesktopPointer =
+        window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches ||
+        window.innerWidth > 980;
 
     // 1. GPU-composited cursor spotlight (0 layout, 0 paint)
-    if (!prefersReducedMotion && hasFinePointer && spotlight) {
+    if (!prefersReducedMotion && hasDesktopPointer && spotlight) {
         let spotFrame = 0;
         let lastX = -999;
         let lastY = -999;
         document.addEventListener("pointermove", (e) => {
+            if (e.pointerType === "touch") return;
             lastX = e.clientX;
             lastY = e.clientY;
             if (spotFrame) return;
@@ -71,7 +75,7 @@
         marqueeResizeFrame = requestAnimationFrame(() => initMarquee(false));
     }, { passive: true });
 
-    // 3. Fast, snappy scroll reveals on BOTH PC and Mobile (compositor transform + opacity only)
+    // 3. Bidirectional scroll lift (both scrolling down AND scrolling back up) with hysteresis (0 flicker, 0 blur lag)
     const revealSections = Array.from(document.querySelectorAll(".reveal:not(.hero-section)"));
     const heroReveal = document.querySelector(".hero-section.reveal");
     if (heroReveal) heroReveal.classList.add("is-visible");
@@ -96,31 +100,40 @@
     if (!prefersReducedMotion && "IntersectionObserver" in window) {
         const sectionObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add("is-visible");
-                sectionObserver.unobserve(entry.target);
+                const el = entry.target;
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.06) {
+                    el.classList.add("is-visible");
+                } else if (!entry.isIntersecting && entry.intersectionRatio === 0) {
+                    el.style.setProperty("--reveal-y", entry.boundingClientRect.top < 0 ? "-24px" : "26px");
+                    el.classList.remove("is-visible");
+                }
             });
-        }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
+        }, { threshold: [0, 0.06] });
         revealSections.forEach((el) => sectionObserver.observe(el));
 
         const panelObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add("is-visible");
-                panelObserver.unobserve(entry.target);
+                const panel = entry.target;
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
+                    panel.classList.add("is-visible");
+                } else if (!entry.isIntersecting && entry.intersectionRatio === 0) {
+                    panel.style.setProperty("--panel-y", entry.boundingClientRect.top < 0 ? "-32px" : "34px");
+                    panel.classList.remove("is-visible");
+                }
             });
-        }, { threshold: 0.07, rootMargin: "0px 0px -18px 0px" });
+        }, { threshold: [0, 0.08] });
         scrollPanels.forEach((panel) => panelObserver.observe(panel));
 
         const cloudObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                entry.target.querySelectorAll(".skill-pill").forEach((pill) => {
-                    pill.classList.add("is-visible");
-                });
-                cloudObserver.unobserve(entry.target);
+                const pills = entry.target.querySelectorAll(".skill-pill");
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
+                    pills.forEach((pill) => pill.classList.add("is-visible"));
+                } else if (!entry.isIntersecting && entry.intersectionRatio === 0) {
+                    pills.forEach((pill) => pill.classList.remove("is-visible"));
+                }
             });
-        }, { threshold: 0.08, rootMargin: "0px 0px -16px 0px" });
+        }, { threshold: [0, 0.08] });
         skillClouds.forEach((cloud) => cloudObserver.observe(cloud));
     } else {
         revealSections.forEach((el) => el.classList.add("is-visible"));
@@ -128,18 +141,20 @@
         document.querySelectorAll(".skill-pill").forEach((pill) => pill.classList.add("is-visible"));
     }
 
-    // 4. rAF-throttled 3D tilt on pointer-fine devices
-    if (!prefersReducedMotion && hasFinePointer) {
+    // 4. rAF-throttled 3D tilt + lift on PC (works on touchscreen Windows laptops too)
+    if (!prefersReducedMotion && hasDesktopPointer) {
         document.querySelectorAll("[data-tilt]").forEach((card) => {
             let tiltFrame = 0;
             let clientX = 0;
             let clientY = 0;
 
-            card.addEventListener("pointerenter", () => {
+            card.addEventListener("pointerenter", (event) => {
+                if (event.pointerType === "touch") return;
                 card.classList.add("is-tilting");
             }, { passive: true });
 
             card.addEventListener("pointermove", (event) => {
+                if (event.pointerType === "touch") return;
                 clientX = event.clientX;
                 clientY = event.clientY;
                 if (tiltFrame) return;
@@ -149,7 +164,7 @@
                     if (!rect.width || !rect.height) return;
                     const x = (clientX - rect.left) / rect.width - 0.5;
                     const y = (clientY - rect.top) / rect.height - 0.5;
-                    card.style.transform = `perspective(900px) rotateX(${(y * -6.5).toFixed(2)}deg) rotateY(${(x * 6.5).toFixed(2)}deg) translate3d(0, -2px, 0)`;
+                    card.style.transform = `perspective(900px) rotateX(${(y * -7.5).toFixed(2)}deg) rotateY(${(x * 7.5).toFixed(2)}deg) translate3d(0, -5px, 0)`;
                 });
             }, { passive: true });
 
@@ -164,7 +179,7 @@
         });
     }
 
-    // 5. Header sticky state & active section link with cached section offsets (0 scroll layout thrash)
+    // 5. Header sticky state, Hero parallax & active section link (single rAF scroll handler)
     const activeSectionLinks = Array.from(document.querySelectorAll(".header-nav a[href^='#']"));
     const sections = activeSectionLinks
         .map((link) => ({
@@ -204,6 +219,11 @@
         if (header && nextNotTop !== isNotTop) {
             isNotTop = nextNotTop;
             header.classList.toggle("not-top", nextNotTop);
+        }
+
+        // Smooth GPU vertical parallax on hero motion window
+        if (motionWindow && !prefersReducedMotion && y < 960) {
+            motionWindow.style.transform = `translate3d(0, ${(y * -0.05).toFixed(1)}px, 0)`;
         }
 
         if (!sections.length || Date.now() < clickLockUntil) return;
@@ -252,7 +272,6 @@
 
     const spawnHeart = () => {
         if (!heartLayer || document.hidden) return;
-        // Cap simultaneous DOM nodes so mobile stays silky-smooth
         if (heartLayer.childElementCount >= 8) return;
 
         const heart = document.createElement("span");

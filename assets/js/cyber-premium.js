@@ -5,7 +5,9 @@
     if (!body || !body.classList.contains("home-page")) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const hasFinePointer =
+        window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches ||
+        window.innerWidth > 980;
     const hasGsap = Boolean(window.gsap);
     const selectAll = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
 

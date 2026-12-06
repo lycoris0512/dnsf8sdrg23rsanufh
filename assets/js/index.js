@@ -232,9 +232,26 @@
         });
     }
 
+    // Chặn chuột phải + phím tắt F12 / DevTools / View Source trên trình duyệt (0% CPU)
     document.addEventListener("contextmenu", (e) => {
         e.preventDefault();
     });
+
+    document.addEventListener("keydown", (e) => {
+        const key = (e.key || "").toUpperCase();
+        const ctrlOrCmd = e.ctrlKey || e.metaKey;
+        const isF12 = e.key === "F12" || e.keyCode === 123;
+        const isInspect =
+            (ctrlOrCmd && e.shiftKey && (key === "I" || key === "J" || key === "C" || key === "K")) ||
+            (e.metaKey && e.altKey && (key === "I" || key === "J" || key === "C" || key === "U"));
+        const isViewOrSave = ctrlOrCmd && !e.shiftKey && (key === "U" || key === "S");
+
+        if (isF12 || isInspect || isViewOrSave) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, true);
 
     // Live clocks (#real-time & lockscreen .date)
     const clockEls = document.querySelectorAll("#real-time, .td-lock-screen .date");
