@@ -128,7 +128,7 @@ body.home-page::after {
     pointer-events: none;
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (any-hover: none) and (pointer: coarse) {
     .cursor-spotlight {
         display: none !important;
     }
@@ -220,13 +220,14 @@ body.home-page::after {
         color 180ms ease !important;
 }
 
-/* ---------- 4. Fast, Snappy Scroll Animations (PC + Mobile) ---------- */
+/* ---------- 4. Fast, Snappy Bidirectional Scroll Lift & Hover Lift ---------- */
 .reveal {
+    --reveal-y: 26px;
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
+    transform: translate3d(0, var(--reveal-y), 0);
     transition:
         opacity 420ms var(--perf-ease),
-        transform 480ms var(--perf-ease);
+        transform 500ms var(--perf-ease);
 }
 
 /* Hero is above the fold: handled by intro animation without waiting on scroll */
@@ -239,39 +240,70 @@ body.home-page::after {
 .reveal.is-visible,
 .reveal.show {
     opacity: 1;
-    transform: none;
+    transform: translate3d(0, 0, 0);
 }
 
 .scroll-panel,
 .project-card.scroll-panel,
 .pay-card.scroll-panel {
     --panel-x: 0px;
+    --panel-y: 34px;
     opacity: 0;
     filter: none !important;
     clip-path: none !important;
-    transform: translate3d(var(--panel-x), 28px, 0) scale(0.975);
+    transform: translate3d(var(--panel-x), var(--panel-y), 0) scale(0.972);
     transform-origin: center;
     transition:
-        opacity 420ms var(--perf-ease) var(--panel-delay, 0ms),
-        transform 500ms var(--perf-ease) var(--panel-delay, 0ms),
-        border-color 180ms ease,
-        background 180ms ease,
-        box-shadow 240ms ease;
+        opacity 440ms var(--perf-ease) var(--panel-delay, 0ms),
+        transform 520ms var(--perf-ease) var(--panel-delay, 0ms),
+        border-color 200ms ease,
+        background 200ms ease,
+        box-shadow 260ms ease;
     will-change: auto;
     backface-visibility: visible;
 }
 
 .scroll-panel.from-right {
-    --panel-x: 42px;
+    --panel-x: 38px;
 }
 
 .scroll-panel.from-left {
-    --panel-x: -42px;
+    --panel-x: -38px;
 }
 
 .scroll-panel.is-visible {
     opacity: 1;
-    transform: none;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Smooth hover lift on PC for cards & pills */
+@media (any-hover: hover) {
+    .content-panel.scroll-panel.is-visible:hover,
+    .skill-block.scroll-panel.is-visible:hover,
+    .contact-card.scroll-panel.is-visible:hover {
+        transform: translate3d(0, -6px, 0);
+        transition-delay: 0ms;
+    }
+
+    .project-card.scroll-panel.is-visible:hover,
+    .pay-card.scroll-panel.is-visible:hover {
+        transform: translate3d(0, -6px, 0);
+        transition-delay: 0ms;
+    }
+
+    .metric-grid div {
+        transition: transform 240ms var(--perf-ease), border-color 200ms ease, box-shadow 220ms ease;
+    }
+
+    .metric-grid div:hover {
+        transform: translate3d(0, -4px, 0);
+        border-color: rgba(34, 247, 255, 0.42);
+    }
+
+    .skill-pill.is-visible:hover {
+        transform: translate3d(0, -3px, 0);
+        transition-delay: 0ms;
+    }
 }
 
 .scroll-panel.is-visible.is-tilting,
@@ -303,6 +335,18 @@ body.home-page::after {
 /* ---------- 5. Hero & "Lycoris // Lyn" Typography ---------- */
 .portrait-stage {
     filter: none !important;
+    animation: perfPortraitFloat 4.2s ease-in-out infinite !important;
+    will-change: transform;
+}
+
+@keyframes perfPortraitFloat {
+    0%,
+    100% {
+        transform: translate3d(-50%, -50%, 80px) translateY(0);
+    }
+    50% {
+        transform: translate3d(-50%, -50%, 80px) translateY(-15px);
+    }
 }
 
 .profile-aura:not([src]),
