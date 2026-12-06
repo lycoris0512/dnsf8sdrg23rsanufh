@@ -1,516 +1,378 @@
-!function (n) {
-    function t(n, t, e) {
-        let i = new Date(Date.now() + 864e5 * e).toUTCString();
-        document.cookie = `${n}=${t}; expires=${i}; path=/`
+!function () {
+    function setCookie(name, value, days) {
+        const expires = new Date(Date.now() + 864e5 * days).toUTCString();
+        document.cookie = `${name}=${value}; expires=${expires}; path=/`;
     }
-    function e(n) {
-        let t = document.cookie.split("; ").reduce((n, t) => {
-            let [e, i] = t.split("=");
-            return n[e] = i,
-                n
+
+    function getCookie(name) {
+        const cookies = document.cookie ? document.cookie.split("; ") : [];
+        for (let i = 0; i < cookies.length; i++) {
+            const parts = cookies[i].split("=");
+            if (parts[0] === name) return parts.slice(1).join("=");
         }
-            , {});
-        return t[n]
+        return undefined;
     }
-    function i(n) {
-        let e = $(".ri-sun-line")
-            , i = $(".ri-moon-clear-line");
-        "light" === n ? ($("html").removeClass("dark").addClass("light"),
-            i.slideUp(300, function () {
-                e.slideDown(300)
-            }),
-            t("theme", "light", 365)) : ($("html").removeClass("light").addClass("dark"),
-                e.slideUp(300, function () {
-                    i.slideDown(300)
-                }),
-                t("theme", "dark", 365))
-    }
-    let h = e("theme");
-    function c() {
-        let n = Math.floor(100 * Math.random()), t = Math.floor(100 * Math.random()), e = ["+", "-", "*", "/"], i = e[Math.floor(Math.random() * e.length)], h;
-        switch (i) {
-            case "+":
-                h = n + t;
-                break;
-            case "-":
-                h = n - t;
-                break;
-            case "*":
-                h = n * t;
-                break;
-            case "/":
-                h = 0 !== t ? (n / t).toFixed(2) : n
+
+    function applyTheme(mode) {
+        const sun = $(".ri-sun-line");
+        const moon = $(".ri-moon-clear-line");
+        if (mode === "light") {
+            $("html").removeClass("dark").addClass("light");
+            moon.hide();
+            sun.show();
+            setCookie("theme", "light", 365);
+        } else {
+            $("html").removeClass("light").addClass("dark");
+            sun.hide();
+            moon.show();
+            setCookie("theme", "dark", 365);
         }
-        let c = h < 10 ? "0" + h : h;
-        return `${n < 10 ? "0" + n : n}.${t < 10 ? "0" + t : t}.${c}`
     }
-    "light" === h ? i("light") : i("dark"),
-        $("body").on("click", ".change-theme", function () {
-            let n = $("html").hasClass("dark");
-            i(n ? "light" : "dark")
-        }),
-        "close" === e("toast") && $("#toast-prompt").hide(),
-        $("body").on("click", ".close-btn", function () {
-            $("#toast-prompt").slideUp("fast", function () {
-                let n = new Date(Date.now() + 6e5).toUTCString();
-                document.cookie = `toast=close; expires=${n}; path=/`
-            }),
-                FuiToast.success("Kh\xf4ng hiển thị lại trong 10 ph\xfat.")
-        }),
-        $("body").on("click", ".confirm-btn", function () {
-            !function n() {
-                fetch("").then(n => n.json()).then(t => {
-                    let e = t.musicUrl
-                        , i = new Audio(e)
-                        , h = new Promise((e, h) => {
-                            i.play().then(() => {
-                                e(t)
-                            }
-                            ).catch(n => {
-                                h("Kh\xf4ng thể ph\xe1t nhạc ngay l\xfac n\xe0y.")
-                            }
-                            ),
-                                i.addEventListener("ended", function () {
-                                    e("Đ\xe3 chuyển sang b\xe0i h\xe1t mới."),
-                                        n()
-                                })
-                        }
-                        );
-                    FuiToast.promise(h, {
-                        loading: "Đang chờ ph\xe1t nhạc...",
-                        success: n => n.titleTracks,
-                        error: "C\xf3 lỗi khi ph\xe1t nhạc!"
-                    }, {
-                        isClose: !0
-                    }),
-                        $("#toast-prompt").slideUp("fast")
-                }
-                ).catch(n => {
-                    FuiToast.error("C\xf3 lỗi khi lấy nhạc từ API!")
-                }
-                )
-            }()
+
+    applyTheme(getCookie("theme") === "light" ? "light" : "dark");
+
+    $("body").on("click", ".change-theme", function () {
+        applyTheme($("html").hasClass("dark") ? "light" : "dark");
+    });
+
+    if (getCookie("toast") === "close") {
+        $("#toast-prompt").hide();
+    }
+
+    $("body").on("click", ".close-btn", function () {
+        $("#toast-prompt").slideUp("fast", function () {
+            const expires = new Date(Date.now() + 6e5).toUTCString();
+            document.cookie = `toast=close; expires=${expires}; path=/`;
         });
-    let o = 0;
+        if (window.FuiToast) FuiToast.success("Không hiển thị lại trong 10 phút.");
+    });
+
+    // Lock screen: load only the video matching current screen size & allow browser caching
+    const titleLoader = $("html").attr("data-title-loader") || "Màn Hình Khoá";
+    $("body").append(
+        `<div id="fui-toast"></div>` +
+        `<div class="td-lock-screen">` +
+            `<section class="td-welcome">` +
+                `<div class="medias">` +
+                    `<video class="pc item_video" loop muted playsinline preload="metadata" data-src="./assets/video/pc.mp4?v=1"></video>` +
+                    `<video class="mobile item_video" loop muted playsinline preload="metadata" data-src="./assets/video/mb.mp4?v=1"></video>` +
+                    `<div class="date"></div>` +
+                `</div>` +
+                `<div class="infos">` +
+                    `<div class="logo-web-title">` +
+                        `<img class="logo-ws" src="./assets/img/avatar.gif" alt="Lycoris" decoding="async">` +
+                        `<span class="web-title">${titleLoader}</span>` +
+                    `</div>` +
+                    `<span class="web_desc"></span>` +
+                    `<div><i class="ri-arrow-down-line close-lockscreen"></i></div>` +
+                `</div>` +
+            `</section>` +
+        `</div>`
+    );
+
+    const lockScreenEl = document.querySelector(".td-lock-screen");
+    let lockHidden = false;
+
+    const pauseAllLockVideos = () => {
+        if (!lockScreenEl) return;
+        lockScreenEl.querySelectorAll("video.item_video").forEach((video) => {
+            video.pause();
+        });
+    };
+
     const syncLockScreenVideos = () => {
-        $(".td-lock-screen .item_video").each(function () {
-            const video = this;
+        if (!lockScreenEl || lockHidden) {
+            pauseAllLockVideos();
+            return;
+        }
+        lockScreenEl.querySelectorAll("video.item_video").forEach((video) => {
             const isVisible = window.getComputedStyle(video).display !== "none";
             video.muted = true;
             video.playsInline = true;
             if (isVisible) {
-                video.play().catch(() => { });
+                const targetSrc = video.getAttribute("data-src");
+                if (targetSrc && !video.getAttribute("src")) {
+                    video.setAttribute("src", targetSrc);
+                    video.load();
+                }
+                video.play().catch(() => {});
             } else {
                 video.pause();
             }
         });
     };
-    $("body").append(`<div id="fui-toast"></div><div class="td-lock-screen"><section class="td-welcome"><div class="medias"><video class="pc item_video" autoplay loop muted playsinline><source src="./assets/video/pc.mp4?v=${c()}" type="video/mp4"></video><video class="mobile item_video" autoplay loop muted playsinline><source src="./assets/video/mb.mp4?v=${c()}" type="video/mp4"></video><div class="date"></div></div><div class="infos"><div class="logo-web-title"><img class="logo-ws" src="./assets/img/avatar.gif" alt="Vũ Anh Quân"><span class="web-title">${$("html").attr("data-title-loader") || "M\xe0n H\xecnh Kho\xe1"}</span></div><span class="web_desc"></span><div><i class="ri-arrow-down-line close-lockscreen"></i></div></div></section></div>`);
+
+    const hideLockScreen = () => {
+        if (!lockScreenEl || lockHidden) return;
+        lockHidden = true;
+        lockScreenEl.classList.add("is-hidden");
+        window.setTimeout(pauseAllLockVideos, 580);
+    };
+
+    const showLockScreen = () => {
+        if (!lockScreenEl || !lockHidden) return;
+        lockHidden = false;
+        lockScreenEl.classList.remove("is-hidden");
+        syncLockScreenVideos();
+    };
+
     syncLockScreenVideos();
-    window.addEventListener("resize", syncLockScreenVideos);
-    let a = (n, t) => Math.floor(Math.random() * (t - n + 1)) + n
-        , s = n => {
-            n.style.setProperty("--star-left", `${a(-10, 100)}%`),
-                n.style.setProperty("--star-top", `${a(-40, 80)}%`),
-                n.style.animation = "none",
-                n.offsetHeight,
-                n.style.animation = ""
-        }
-        ;
-    // Magic stars: chỉ chạy trên PC (tránh forced reflow liên tục trên mobile)
-    var _isMobile = window.innerWidth <= 768 || (window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(pointer: fine)").matches);
-    if (!_isMobile) {
-        for (let r of document.getElementsByClassName("magic-star"))
-            setTimeout(() => {
-                s(r),
-                    setInterval(() => s(r), 1e3)
+
+    let resizeVideoFrame = 0;
+    window.addEventListener("resize", () => {
+        if (resizeVideoFrame) cancelAnimationFrame(resizeVideoFrame);
+        resizeVideoFrame = requestAnimationFrame(syncLockScreenVideos);
+    }, { passive: true });
+
+    if (lockScreenEl) {
+        lockScreenEl.addEventListener("click", hideLockScreen);
+
+        // Smooth touch swipe up / left on lockscreen for mobile
+        let touchStartY = 0;
+        let touchStartX = 0;
+        lockScreenEl.addEventListener("touchstart", (e) => {
+            if (!e.touches.length) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        lockScreenEl.addEventListener("touchend", (e) => {
+            if (!e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (dy < -36 || dx < -48) {
+                hideLockScreen();
             }
-                , o++ * (1e3 / 3));
+        }, { passive: true });
     }
-    let l = document.getElementById("croll-to-top")
-        , g = l.querySelector(".text")
-        , m = l.querySelector("i");
-    0 === window.scrollY && (l.style.display = "none"),
-        window.addEventListener("scroll", function () {
-            let n = window.scrollY
-                , t = document.documentElement.scrollHeight
-                , e = window.innerHeight
-                , i = 0;
-            t > e && (i = n / (t - e) * 100),
-                g.textContent = Math.round(i),
-                n > 0 ? l.style.display = "block" : l.style.display = "none"
-        }),
-        l.addEventListener("mouseenter", function () {
-            g.style.display = "none",
-                m.style.display = "inline-block"
-        }),
-        l.addEventListener("mouseleave", function () {
-            g.style.display = "inline-block",
-                m.style.display = "none"
-        }),
-        l.addEventListener("click", function () {
-            $("html, body").animate({
-                scrollTop: 0
-            }, "fast")
-        }),
-        $(document).on({
-            contextmenu: function (n) {
-                console.log("ctx menu button:", n.which),
-                    n.preventDefault()
+
+    // Pause hero background video when scrolled out of view to save GPU/CPU on mobile & PC
+    const heroVideo = document.querySelector(".hero-video");
+    if (heroVideo && "IntersectionObserver" in window) {
+        const heroVideoObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    heroVideo.play().catch(() => {});
+                } else {
+                    heroVideo.pause();
+                }
+            });
+        }, { threshold: 0.01 });
+        heroVideoObserver.observe(heroVideo);
+    }
+
+    // Magic stars: active on BOTH PC and Mobile, zero forced reflow (uses animationiteration)
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const placeStar = (star) => {
+        star.style.setProperty("--star-left", `${randInt(-6, 98)}%`);
+        star.style.setProperty("--star-top", `${randInt(-32, 78)}%`);
+    };
+
+    const magicStars = document.getElementsByClassName("magic-star");
+    for (let idx = 0; idx < magicStars.length; idx++) {
+        const star = magicStars[idx];
+        placeStar(star);
+        star.style.animationDelay = `${(idx * 0.45).toFixed(2)}s`;
+        const svg = star.querySelector("svg");
+        if (svg) svg.style.animationDelay = `${(idx * 0.45).toFixed(2)}s`;
+        star.addEventListener("animationiteration", () => placeStar(star), { passive: true });
+    }
+
+    // Scroll-to-top button: passive + rAF + cached document height (no layout thrash)
+    const scrollTopBtn = document.getElementById("croll-to-top");
+    if (scrollTopBtn) {
+        const percentText = scrollTopBtn.querySelector(".text");
+        const arrowIcon = scrollTopBtn.querySelector("i");
+        let maxScroll = 1;
+        let scrollFrame = 0;
+        let isBtnVisible = false;
+
+        const measureDoc = () => {
+            maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        };
+
+        const updateScrollBtn = () => {
+            scrollFrame = 0;
+            const y = window.scrollY || window.pageYOffset || 0;
+            const pct = Math.min(100, Math.max(0, Math.round((y / maxScroll) * 100)));
+            if (percentText) percentText.textContent = pct;
+            const shouldShow = y > 24;
+            if (shouldShow !== isBtnVisible) {
+                isBtnVisible = shouldShow;
+                scrollTopBtn.style.display = shouldShow ? "block" : "none";
             }
+        };
+
+        measureDoc();
+        updateScrollBtn();
+
+        window.addEventListener("resize", () => {
+            measureDoc();
+            if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollBtn);
+        }, { passive: true });
+
+        window.addEventListener("load", measureDoc, { once: true });
+
+        window.addEventListener("scroll", () => {
+            if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollBtn);
+        }, { passive: true });
+
+        scrollTopBtn.addEventListener("mouseenter", () => {
+            if (percentText) percentText.style.display = "none";
+            if (arrowIcon) arrowIcon.style.display = "inline-block";
         });
-    var d = 0
-        , u = ["#ff6651", "#42a5f5", "#66bb6a", "#ab47bc", "#ffa726", "#ec407a", "#26c6da", "#78909c", "#ffca28", "#5c6bc0", "#8d6e63", "#26a69a"];
-    jQuery(document).ready(function (n) {
-        n("body").on("click", function (t) {
-            // Click-wish: tắt trên home-page VÀ trên mobile
-            if (document.body.classList.contains("home-page") || _isMobile)
-                return;
-            var e = ["♥️ Năm mới vui vẻ", "❤️ Cung hỉ ph\xe1t t\xe0i", "\uD83D\uDC9B Tiền v\xf4 như nước", "\uD83D\uDC9A Vợ đẹp con ngoan", "\uD83D\uDC99 T\xe0i lộc v\xe0o nh\xe0", "\uD83D\uDC9C Ph\xfac thọ v\xf4 bi\xean", "\uD83D\uDDA4 Sống khoẻ đ\xf3n xu\xe2n", "\uD83D\uDC96 Ph\xfa qu\xfd c\xe1t tường", "\uD83D\uDC9D Đắc lộc to\xe0n gia", "\uD83D\uDC99 Hạnh ph\xfac m\xeanh mang", "❤️ Vạn sự th\xe0nh c\xf4ng", "\uD83D\uDC9A M\xe3 đ\xe1o th\xe0nh c\xf4ng", "\uD83D\uDC99 Tiền v\xf4 tỷ tỷ", "\uD83D\uDC9C T\xe0i vạn c\xf4ng danh", "\uD83D\uDC9B Hạnh ph\xfac gia an", "\uD83D\uDC96 Sức khoẻ như voi", "\uD83D\uDC9B Th\xf4ng minh vượt trội", "\uD83D\uDC96 Ph\xfac lộc trong tay", "\uD83D\uDC9A Gia chủ ph\xe1t t\xe0i", "\uD83D\uDC9A Vạn sự như \xfd", "\uD83D\uDC9A T\xfai tiền nặng k\xfd ", "\uD83D\uDDA4 L\xe0m ăn ph\xe1t đạt", "\uD83D\uDC9B V\xe0ng bạc cao sang", "\uD83D\uDC99 Sức khỏe an nh\xe0n", "\uD83D\uDC9C C\xf4ng danh hết \xfd", "\uD83D\uDDA4 Cung hỷ cung hỷ", "\uD83D\uDC9D Hạnh ph\xfac triền mi\xean", "\uD83D\uDDA4 Sung sướng như ti\xean"]
-                , a = n(".click-wish")
-                , i = n("<span class='click-wish'>").text(e[d])
-                , h = u[Math.floor(Math.random() * u.length)]
-                , s = a.length;
-            s > 26 && a.slice(0, s - 26).remove();
-            d = (d + 1) % e.length;
-            var c = t.pageX
-                , o = t.pageY
-                , r = 42 * Math.random() - 21 + 8 * (s % 5 - 2)
-                , l = 16 * Math.random() - 8
-                , g = 128 + 58 * Math.random();
-            i.css({
-                "z-index": Math.floor(9990001 * Math.random()) + 9999,
-                "--click-x": c + r + "px",
-                "--click-y": o - 18 + l + "px",
-                "--click-rise": "-" + g + "px",
-                "--click-tilt": 14 * Math.random() - 7 + "deg",
-                color: h
-            }),
-                n("body").append(i),
-                i.one("animationend", function () {
-                    i.remove()
-                }),
-                setTimeout(function () {
-                    i.remove()
-                }, 1800)
-        })
+
+        scrollTopBtn.addEventListener("mouseleave", () => {
+            if (percentText) percentText.style.display = "inline-block";
+            if (arrowIcon) arrowIcon.style.display = "none";
+        });
+
+        scrollTopBtn.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
     });
-    class p {
-        constructor(n) {
-            this.element = $(n),
-                this.TimeNows(),
-                setInterval(() => this.TimeNows(), 1e3)
-        }
-        TimeNows() {
-            let n = new Date
-                , t = n.getHours().toString().padStart(2, "0")
-                , e = n.getMinutes().toString().padStart(2, "0")
-                , i = n.getSeconds().toString().padStart(2, "0");
-            this.element.text(`${t}:${e}:${i}`)
-        }
+
+    // Live clocks (#real-time & lockscreen .date)
+    const clockEls = document.querySelectorAll("#real-time, .td-lock-screen .date");
+    const updateClocks = () => {
+        const now = new Date();
+        const text =
+            String(now.getHours()).padStart(2, "0") + ":" +
+            String(now.getMinutes()).padStart(2, "0") + ":" +
+            String(now.getSeconds()).padStart(2, "0");
+        clockEls.forEach((el) => {
+            el.textContent = text;
+        });
+    };
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    if ($("[data-fancybox]").length && window.Fancybox) {
+        Fancybox.bind("[data-fancybox]", {});
     }
-    function y() {
-        $.ajax({
-            url: "//api.thanhdieu.com/cham-ngon",
-            type: "get",
-            dataType: "json",
-            success: function (n) {
-                $("#cham-ngon").fadeOut(300, function () {
-                    $(this).text(n.msg).fadeIn(300)
-                })
-            },
-            error: function (n, t, e) {
-                console.error("Error: " + e)
-            }
-        })
+
+    // Greeting message on loader
+    const getGreeting = () => {
+        const hour = new Date().getHours();
+        const list = hour >= 3 && hour <= 10
+            ? [
+                "Chúc các bạn có một buổi sáng vui vẻ, và may mắn 😇",
+                "Sáng nay thật đẹp, hãy bắt đầu một ngày mới tràn đầy năng lượng nhé! ☀️",
+                "Chào buổi sáng, đừng quên ăn sáng để có năng lượng cho cả ngày!"
+            ]
+            : hour >= 11 && hour <= 15
+            ? [
+                "Buổi trưa này, đừng quên ăn uống đầy đủ đấy nhé 🤤",
+                "Trưa nay hơi nóng, nhớ nghỉ ngơi đầy đủ nhé 🌤️",
+                "Chúc bạn có một buổi nghỉ trưa tràn đầy sức khoẻ!"
+            ]
+            : hour >= 16 && hour <= 18
+            ? [
+                "Chúc bạn có một buổi chiều thư giãn sau những giờ làm việc căng thẳng.",
+                "Chúc buổi chiều tràn đầy năng lượng tích cực! 🌅"
+            ]
+            : hour >= 19 && hour <= 21
+            ? [
+                "Chúc các bạn có một buổi tối tràn đầy hạnh phúc!",
+                "Buổi tối là lúc để thư giãn và tận hưởng cuộc sống 🌙"
+            ]
+            : [
+                "Onichan~ sao giờ này chưa ngủ nữa ୧(๑•̀⌄•́๑)૭",
+                "Khuya rồi, hãy đi ngủ để mơ những giấc mơ thật đẹp nhé 🌌"
+            ];
+        return list[Math.floor(Math.random() * list.length)];
+    };
+
+    const waitingLoader = document.getElementById("waiting-loader");
+    if (waitingLoader) {
+        waitingLoader.textContent = getGreeting();
     }
-    new p("#real-time"),
-        $("[data-fancybox]").length && Fancybox.bind("[data-fancybox]", {}),
-        y();
-    let f = new class n {
-        constructor(n) {
-            this.element = n
-        }
-        MessageRmd() {
-            let n = new Date().getHours(), t;
-            return (t = n >= 3 && n <= 10 ? ["Ch\xfac c\xe1c bạn c\xf3 một buổi s\xe1ng vui vẻ, v\xe0 may mắn \uD83D\uDE07", "S\xe1ng nay thật đẹp, h\xe3y bắt đầu một ng\xe0y mới tr\xe0n đầy năng lượng nh\xe9! ☀️", "Ch\xe0o buổi s\xe1ng, đừng qu\xean ăn s\xe1ng để c\xf3 năng lượng cho cả ng\xe0y!", "Khi \xf4ng Mặt trời thức dậy, mẹ l\xean rẫy, em đến trường rồi m\xe0 sao m\xe0y vẫn c\xf2n ngủ hả, dậy m\xe0 đ\xf3n lấy \xe1nh nắng t\xedch cực, khởi đầu ng\xe0y mới tr\xe0n đầy năng lượng đi.",] : n >= 11 && n <= 15 ? ["Buổi trưa n\xe0y, đừng qu\xean ăn uống đầy đủ đấy nh\xe9 \uD83E\uDD24", "Trưa nay hơi n\xf3ng, nếu c\xf3 cần mua g\xec th\xec nhắn anh mua gi\xfap cho nh\xe9 \uD83C\uDF24️", "Ch\xfac bạn c\xf3 một buổi nghỉ trưa tr\xe0n đầy sức khoẻ!",] : n >= 16 && n <= 18 ? ["Ch\xfac bạn c\xf3 một buổi chiều thư gi\xe3n sau những giờ l\xe0m việc căng thẳng.", "Ch\xfac buổi chiều tr\xe0n đầy năng lượng t\xedch cực, để tối nay c\xf3 thể c\xe0y phim thả ga!", "Cả ng\xe0y h\xf4m nay t\xf4i kh\xf4ng thể ngừng nghĩ về bạn ch\xfac bạn một buổi chiều vui vẻ! \uD83C\uDF05",] : n >= 19 && n <= 21 ? ["Ch\xfac c\xe1c bạn c\xf3 một buổi tối tr\xe0n đầy hạnh ph\xfac!", "Buổi tối l\xe0 l\xfac để thư gi\xe3n v\xe0 tận hưởng cuộc sống \uD83C\uDF19", "Ch\xe0o buổi tối, đừng qu\xean d\xe0nh thời gian cho gia đ\xecnh nh\xe9 ❤️",] : ["Onichan~ sao giờ n\xe0y chưa ngủ nữa ୧(๑•̀⌄•́๑)૭", "Khuya rồi, h\xe3y đi ngủ để mơ những giấc mơ thật đẹp nh\xe9 \uD83C\uDF0C", "Đ\xeam muộn thế n\xe0y, đừng qu\xean chăm s\xf3c sức khỏe nha \uD83C\uDF19",])[Math.floor(Math.random() * t.length)]
-        }
+
+    // Lock screen rotating descriptions (paused when lock screen is hidden)
+    const descriptions = [
+        "Gọi em là công chúa vì hoàng tử đang đứng chờ em nè!",
+        "Chưa được sự cho phép mà đã tự ý thích em, anh xin lỗi nhé công chúa!",
+        "Trái Đất quay quanh Mặt Trời, còn em thì quay mãi trong tâm trí anh!",
+        "Vector chỉ có một chiều, anh dân chuyên toán chỉ yêu một người.",
+        "Vũ trụ của người ta là màu đen huyền bí, còn vũ trụ của anh bé tí, thu nhỏ lại là em.",
+        "Anh bận với tất cả mọi điều, nhưng vẫn luôn rảnh để nhớ đến em.",
+        "Với thế giới em chỉ là một người, nhưng với anh, em là cả thế giới.",
+        "Cảm lạnh có thể do gió, nhưng cảm nắng thì chắc chắn do em.",
+        "Cafe đắng thêm đường sẽ ngọt, còn cuộc đời anh thêm em sẽ hạnh phúc.",
+        "Giữa cuộc đời hàng ngàn cám dỗ, nhưng anh vẫn chỉ cần bến đỗ là em.",
+        "Uống nhầm một ánh mắt, cơn say theo cả đời, thương nhầm một nụ cười, cả một đời phiêu lãng."
+    ];
+    const webDescEl = $(".web_desc");
+    const rotateDescription = () => {
+        if (lockHidden || document.hidden || !webDescEl.length) return;
+        const msg = descriptions[Math.floor(Math.random() * descriptions.length)];
+        webDescEl.fadeOut(320, function () {
+            webDescEl.html(msg).fadeIn(320);
+        });
+    };
+    if (webDescEl.length) {
+        webDescEl.html(descriptions[Math.floor(Math.random() * descriptions.length)]);
+        setInterval(rotateDescription, 7000);
     }
-        ($("#waiting-loader"));
-    setTimeout(() => {
-        let n = f.MessageRmd();
-        $("#waiting-loader").text(n)
-    }
-        , 111),
-        setInterval(y, 5321);
-    let b = new class n {
-        constructor(n) {
-            this.descriptions = n,
-                this.element = $(".web_desc"),
-                this.Description()
+
+    // Fast, non-blocking loading screen finish
+    let loaderFinished = false;
+    const finishLoading = () => {
+        if (loaderFinished) return;
+        loaderFinished = true;
+        document.body.classList.remove("loading");
+        window.WsLoaded = true;
+        const loader = document.querySelector(".td-loading-v2");
+        if (loader) {
+            loader.classList.add("is-done");
+            window.setTimeout(() => {
+                loader.style.display = "none";
+            }, 360);
         }
-        Description() {
-            let n = this.descriptions[Math.floor(Math.random() * this.descriptions.length)];
-            this.element.fadeOut(500, () => {
-                this.element.html(n).fadeIn(500)
-            }
-            )
-        }
-    }
-        (["Gọi em l\xe0 c\xf4ng ch\xfaa v\xec ho\xe0ng tử đang đứng chờ em n\xe8!", "Chưa được sự cho ph\xe9p m\xe0 đ\xe3 tự \xfd th\xedch em, anh xin lỗi nh\xe9 c\xf4ng ch\xfaa!", "Em nh\xecn rất giống người họ h\xe0ng của anh, đ\xf3 ch\xednh l\xe0 con d\xe2u của mẹ anh!", "Tr\xe1i Đất quay quanh Mặt Trời, c\xf2n em th\xec quay m\xe3i trong t\xe2m tr\xed anh!", "Vector chỉ c\xf3 một chiều, anh d\xe2n chuy\xean to\xe1n chỉ y\xeau một người.", "Anh b\xe9o thế n\xe0y l\xe0 bởi v\xec trong l\xf2ng anh c\xf3 em nữa.", "Nghe đ\xe2y! Em đ\xe3 bị bắt v\xec tội qu\xe1 xinh đẹp.", "Anh chỉ muốn b\xean cạnh em hai lần đ\xf3 l\xe0 b\xe2y giờ v\xe0 m\xe3i m\xe3i.", "Bao nhi\xeau c\xe2n th\xednh cho vừa, bao nhi\xeau c\xe2n bả mới lừa được em?", "Vũ trụ của người ta l\xe0 m\xe0u đen huyền b\xed, c\xf2n vũ trụ của anh b\xe9 t\xed, thu nhỏ lại l\xe0 em.", "Anh rất y\xeau th\xe0nh phố n\xe0y, kh\xf4ng phải v\xec n\xf3 c\xf3 g\xec, m\xe0 v\xec n\xf3 c\xf3 em.", "Anh bận với tất cả mọi điều, nhưng vẫn lu\xf4n rảnh để nhớ đến em.", "C\xe0nh c\xe2y c\xf2n c\xf3 l\xe1. Ch\xfa c\xe1 vẫn đang bơi, sao em cứ mải chơi. Chẳng chịu y\xeau anh thế!", "Em nh\xe0 ở đ\xe2u thế? Cứ tới lui trong tim anh kh\xf4ng biết đường về nh\xe0 \xe0?", "Cuộc đời anh vốn l\xe0 một đường thẳng, chỉ v\xec gặp em m\xe0 rẽ ngang.", "Với thế giới em chỉ l\xe0 một người, nhưng với anh, em l\xe0 cả thế giới.", "Em c\xf3 thể đừng cười nữa được kh\xf4ng, da anh đen hết rồi.", "Anh đ\xe2y chẳng th\xedch nhiều lời, nh\xecn em l\xe0 biết cả đời của anh.", "Cảm lạnh c\xf3 thể do gi\xf3, nhưng, cảm nắng th\xec chắc chắn do em.", "Trứng r\xe1n cần mỡ, bắp cần bơ, y\xeau kh\xf4ng cần cớ, cần em cơ!", "Cafe đắng th\xeam đường sẽ ngọt, c\xf2n cuộc đời anh th\xeam em sẽ hạnh ph\xfac.", "Giữa cuộc đời h\xe0ng ng\xe0n c\xe1m dỗ, nhưng, anh vẫn chỉ cần bến đỗ l\xe0 em.", "C\xf3 người rủ anh đi ăn tối, nhưng anh từ chối v\xec thực đơn kh\xf4ng c\xf3 em.", "Em c\xf3 biết v\xec sao đầu tuần lại bắt đầu bằng thứ hai kh\xf4ng, bởi v\xec em l\xe0 thứ nhất!", "Oxy l\xe0 nguồn sống của nh\xe2n loại, c\xf2n em ch\xednh l\xe0 nguồn sống của anh.", "Em bị cận thị \xe0? Nếu kh\xf4ng tại sao kh\xf4ng nh\xecn thấy anh th\xedch em chứ?", "H\xf4m qua anh gặp \xe1c mộng v\xec trong giấc mộng đ\xf3 kh\xf4ng c\xf3 em.", "Uống nhầm một \xe1nh mắt, cơn say theo cả đời, thương nhầm một nụ cười, cả một đời phi\xeau l\xe3ng.", "Dạo n\xe0y em c\xf3 thấy mỏi ch\xe2n kh\xf4ng, sao cứ đi m\xe3i trong đầu anh thế?", "H\xecnh như em th\xedch tr\xe0 sữa lắm phải kh\xf4ng, anh cũng th\xedch em như thế đấy.", "Nếu em l\xe0 nước mắt th\xec anh sẽ kh\xf4ng bao giờ kh\xf3c để lạc mất em đ\xe2u.", "Đ\xf4i mắt em c\xf2n xanh hơn cả Đại T\xe2y Dương v\xe0 anh th\xec bị lạc tr\xean biển cả mất rồi.", "Nếu nụ h\xf4n l\xe0 những b\xf4ng tuyết th\xec anh sẽ gửi đến em một cơn b\xe3o tuyết", "Phải chăng em l\xe0 một ảo thuật gia, bởi mỗi khi anh nh\xecn em l\xe0 mọi thứ xung quanh đều biến mất.", "Anh c\xf3 thể chụp ảnh em được kh\xf4ng, để chứng minh với lũ bạn rằng thi\xean thần l\xe0 c\xf3 thật.", "Anh c\xf3 thể đi theo em được kh\xf4ng, bởi anh được bố mẹ dạy rằng phải theo đuổi giấc mơ của m\xecnh.", "Nếu khi anh nghĩ đến em m\xe0 c\xf3 một ng\xf4i sao biến mất, vậy chắc cả bầu trời n\xe0y kh\xf4ng c\xf2n sao.",]);
-    setInterval(() => b.Description(), 7e3),
-        $(".td-lock-screen").click(function () {
-            $(".td-welcome").slideUp("slow"),
-                $(".td-lock-screen").animate({
-                    opacity: 0
-                }, "slow").css("pointer-events", "none")
-        }),
-        $(document).on("swiperight", function () {
-            $(".td-welcome").slideDown("slow"),
-                syncLockScreenVideos(),
-                $(".td-lock-screen").animate({
-                    opacity: 1
-                }, "fast").css("pointer-events", "auto")
-        }),
-        $(document).on("swipeleft", function () {
-            $(".td-welcome").slideUp("slow"),
-                $(".td-lock-screen").animate({
-                    opacity: 0
-                }, "slow").css("pointer-events", "none")
-        }),
-        $(document).on("visibilitychange", function () {
-            document.hidden || setTimeout(function () {
-                var n = $(window).scrollTop()
-                    , t = $(window).height()
-                    , e = $(document).height();
-                0 === n && ($(".td-welcome").slideDown("slow"),
-                    syncLockScreenVideos(),
-                    $(".td-lock-screen").animate({
-                        opacity: 1
-                    }, "fast").css("pointer-events", "auto")),
-                    100 == n / (e - t) * 100 && ($(".td-welcome").slideUp("slow"),
-                        $(".td-lock-screen").animate({
-                            opacity: 0
-                        }, "slow").css("pointer-events", "none"))
-            }, 200)
-        }),
-        new p(".date");
-    let v = $("#loading-percentage"), w;
-    w = setInterval(function () {
-        var n = $(".pace-progress");
-        if (n.length) {
-            var t = n.attr("data-progress-text");
-            if (t !== v.text()) {
-                v.text(t);
-                var e = parseInt(t);
-                n.css("transform", "translate3d(" + e + "%, 0px, 0px)"),
-                    "100%" === t && ($(".pace-active").animate({
-                        top: "-100px"
-                    }, "slow", function () {
-                        $(this).hide()
-                    }),
-                        $("#loading-box").is(":visible") ? (x(),
-                            WsLoaded = !0,
-                            $(".td-loading-v2").fadeOut("slow"),
-                            $("#loading-box").fadeOut("slow")) : $(".td-loading-v2").fadeOut("slow"),
-                        clearInterval(w))
-            }
-        }
-    }, 100);
-    let k = {
-        endLoading() {
-            x(),
-                $(".td-loading-v2").fadeOut("slow"),
-                $("#loading-box").fadeOut("slow"),
-                WsLoaded = !0
-        },
-        initLoading() {
-            document.body.style.overflow = "",
-                $("#loading-box").removeClass("loaded")
+        const paceEl = document.querySelector(".pace");
+        if (paceEl) {
+            paceEl.classList.remove("pace-active");
+            paceEl.classList.add("pace-inactive");
         }
     };
-    function x() {
-        $("body").removeClass("loading")
+
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+        window.setTimeout(finishLoading, 180);
+    } else {
+        document.addEventListener("DOMContentLoaded", () => window.setTimeout(finishLoading, 180), { once: true });
     }
-    $(window).on("load", () => {
-        k.endLoading()
-    }
-    ),
-        $(document).on("pjax:send", () => {
-            k.initLoading()
-        }
-        ),
-        $(document).on("pjax:complete", () => {
-            k.endLoading()
-        }
-        ),
-        console.log("%c My Discord %c https://discord.com/users/958392171130675250", "color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;", "color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;");
-    var _, C, T = new Image;
-    function E(n, t, e, i, h) {
-        this.x = n,
-            this.y = t,
-            this.s = e,
-            this.r = i,
-            this.fn = h
-    }
-    function q(n) {
-        var t, e;
-        switch (n) {
-            case "x":
-                t = Math.random() * window.innerWidth;
-                break;
-            case "y":
-                t = Math.random() * window.innerHeight;
-                break;
-            case "s":
-                t = Math.random();
-                break;
-            case "r":
-                t = 6 * Math.random();
-                break;
-            case "fnx":
-                e = -.5 + 1 * Math.random(),
-                    t = function (n, t) {
-                        return n + .5 * e - 1.7
-                    }
-                    ;
-                break;
-            case "fny":
-                e = 1.5 + .7 * Math.random(),
-                    t = function (n, t) {
-                        return t + e
-                    }
-                    ;
-                break;
-            case "fnr":
-                e = .03 * Math.random(),
-                    t = function (n) {
-                        return n + e
-                    }
-        }
-        return t
-    }
-    function S() {
-        requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame || window.msRequestAnimationFrame || window.oRequestAnimationFrame;
-        var n, t, e, i, h, c, o, a, s = document.createElement("canvas");
-        C = !0,
-            s.height = window.innerHeight,
-            s.width = window.innerWidth,
-            s.setAttribute("style", "position: fixed;left: 0;top: 0;pointer-events: none;z-index: 8888;"),
-            s.setAttribute("id", "canvas_sakura"),
-            document.getElementsByTagName("body")[0].appendChild(s),
-            a = s.getContext("2d");
-        for (var r = new SakuraList, l = 0; l < 10; l++)
-            t = q("x"),
-                e = q("y"),
-                h = q("r"),
-                i = q("s"),
-                c = q("fnx"),
-                o = q("fny"),
-                randomFnR = q("fnr"),
-                (n = new E(t, e, i, h, {
-                    x: c,
-                    y: o,
-                    r: randomFnR
-                })).draw(a),
-                r.push(n);
-        _ = requestAnimationFrame(function () {
-            a.clearRect(0, 0, s.width, s.height),
-                r.update(),
-                r.draw(a),
-                _ = requestAnimationFrame(arguments.callee)
-        })
-    }
-    function A() {
-        if (C) {
-            var n = document.getElementById("canvas_sakura");
-            n.parentNode.removeChild(n),
-                window.cancelAnimationFrame(_),
-                C = !1
-        } else
-            S()
-    }
-    sakura = "",
-        leaf = "",
-        maple = "",
-        user = "",
-        T.src = maple,
-        E.prototype.draw = function (n) {
-            n.save(),
-                this.s,
-                n.translate(this.x, this.y),
-                n.rotate(this.r),
-                n.drawImage(T, 0, 0, 30 * this.s, 30 * this.s),
-                n.restore()
-        }
-        ,
-        E.prototype.update = function () {
-            this.x = this.fn.x(this.x, this.y),
-                this.y = this.fn.y(this.y, this.y),
-                this.r = this.fn.r(this.r),
-                (this.x > window.innerWidth || this.x < 0 || this.y > window.innerHeight || this.y < 0) && (this.r = q("fnr"),
-                    Math.random() > .4 ? (this.x = q("x"),
-                        this.y = 0,
-                        this.s = q("s"),
-                        this.r = q("r")) : (this.x = window.innerWidth,
-                            this.y = q("y"),
-                            this.s = q("s"),
-                            this.r = q("r")))
-        }
-        ,
-        (SakuraList = function () {
-            this.list = []
-        }
-        ).prototype.push = function (n) {
-            this.list.push(n)
-        }
-        ,
-        SakuraList.prototype.update = function () {
-            for (var n = 0, t = this.list.length; n < t; n++)
-                this.list[n].update()
-        }
-        ,
-        SakuraList.prototype.draw = function (n) {
-            for (var t = 0, e = this.list.length; t < e; t++)
-                this.list[t].draw(n)
-        }
-        ,
-        SakuraList.prototype.get = function (n) {
-            return this.list[n]
-        }
-        ,
-        SakuraList.prototype.size = function () {
-            return this.list.length
-        }
-        ,
-        window.onresize = function () {
-            document.getElementById("canvas_snow")
-        }
-        ,
-        T.onload = function () {
-            // Sakura particles: tắt trên mobile (canvas rAF loop liên tục rất nặng)
-            if (_isMobile) return;
-            document.body.classList.contains("home-page") || S()
-        }
-        ,
-        $("body").on("click", "[data-ws-copy]", function (n) {
-            n.preventDefault();
-            var t = $(this).data("ws-copy");
-            if (navigator.clipboard)
-                navigator.clipboard.writeText(t).then(function () {
-                    FuiToast.success("Đ\xe3 sao ch\xe9p v\xe0o bộ nhớ tạm!")
-                }, function (n) {
-                    FuiToast.error("Sao ch\xe9p thất bại: " + n)
-                });
-            else {
-                var e = $("<textarea>").val(t).appendTo("body").select();
-                try {
-                    document.execCommand("copy"),
-                        FuiToast.success("Đ\xe3 sao ch\xe9p v\xe0o bộ nhớ tạm!")
-                } catch (i) {
-                    FuiToast.error("Sao ch\xe9p thất bại: " + i)
-                }
-                e.remove()
+    window.addEventListener("load", finishLoading, { once: true });
+    window.setTimeout(finishLoading, 900);
+
+    console.log(
+        "%c My Discord %c https://discord.com/users/958392171130675250",
+        "color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;",
+        "color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;"
+    );
+
+    // Copy button handler
+    $("body").on("click", "[data-ws-copy]", function (e) {
+        e.preventDefault();
+        const text = $(this).data("ws-copy");
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(function () {
+                if (window.FuiToast) FuiToast.success("Đã sao chép vào bộ nhớ tạm!");
+            }, function (err) {
+                if (window.FuiToast) FuiToast.error("Sao chép thất bại: " + err);
+            });
+        } else {
+            const temp = $("<textarea>").val(text).appendTo("body").select();
+            try {
+                document.execCommand("copy");
+                if (window.FuiToast) FuiToast.success("Đã sao chép vào bộ nhớ tạm!");
+            } catch (err) {
+                if (window.FuiToast) FuiToast.error("Sao chép thất bại: " + err);
             }
-        })
+            temp.remove();
+        }
+    });
 }();
